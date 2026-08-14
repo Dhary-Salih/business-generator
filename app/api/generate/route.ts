@@ -93,7 +93,19 @@ export async function POST(req: NextRequest) {
 
   // .trim() guards against a stray newline/space from copy-pasting the key
   // into a platform's env var UI — process.env values are read verbatim.
-  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
+  const rawApiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = rawApiKey?.trim();
+  // Temporary debug logging — safe: never prints the full key, only enough
+  // to confirm presence and identify *which* key is active. Check this in
+  // Vercel's Runtime Logs (Project -> Deployments -> select deployment ->
+  // Logs), then remove once the root cause is confirmed.
+  console.log("[generate] OPENROUTER_API_KEY debug:", {
+    present: !!rawApiKey,
+    rawLength: rawApiKey?.length ?? 0,
+    trimmedLength: apiKey?.length ?? 0,
+    last4: apiKey ? apiKey.slice(-4) : null,
+    hadWhitespace: rawApiKey !== undefined && rawApiKey !== apiKey,
+  });
   if (!apiKey) {
     return NextResponse.json(
       {
