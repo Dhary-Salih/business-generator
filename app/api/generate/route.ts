@@ -91,12 +91,14 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  // .trim() guards against a stray newline/space from copy-pasting the key
+  // into a platform's env var UI — process.env values are read verbatim.
+  const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   if (!apiKey) {
     return NextResponse.json(
       {
         error:
-          "Server is missing OPENROUTER_API_KEY. Add it to .env.local and restart the dev server.",
+          "Server is missing OPENROUTER_API_KEY. If running locally, add it to .env.local and restart the dev server. If deployed, add it in your hosting provider's environment variable settings and redeploy — env vars set after a deployment don't apply until the next build.",
       },
       { status: 500 }
     );
